@@ -15,7 +15,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Award, CarFront, MapPin, ShieldAlert, Sparkles, TrendingUp } from 'lucide-react';
+import { Award, CarFront, CheckCircle2, MapPin, ShieldAlert, Sparkles, TrendingUp } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { AppSettings, CountItem, ReportMetrics } from '../types';
 
@@ -174,7 +174,8 @@ export function SlideContent({
   companyName?: string;
 }) {
   const period = monthYear(settings.month, settings.year);
-  const deliveredUnique = metrics.uniqueVehicles === null ? '—' : number.format(metrics.uniqueVehicles);
+  const finalizedEvents =
+    metrics.agreements === null ? null : metrics.deliveries + metrics.agreements;
   const dateUnavailable = !metrics.hasDeliveryDateMapping;
 
   if (index === 0) {
@@ -204,7 +205,12 @@ export function SlideContent({
         ) : null}
         <div className="metric-grid">
           <ValueCard label="Entregas no mês" value={dateUnavailable ? '—' : number.format(metrics.deliveries)} note="Registros com data válida no período" icon={TrendingUp} />
-          <ValueCard label="Veículos únicos" value={deliveredUnique} note={metrics.uniqueVehicles === null ? 'Associe a coluna PLACA' : 'Placas distintas entregues'} icon={CarFront} />
+          <ValueCard
+            label="Eventos finalizados"
+            value={finalizedEvents === null ? '—' : number.format(finalizedEvents)}
+            note={finalizedEvents === null ? 'Entregas e acordos precisam ser identificados' : 'Entregas + acordos realizados'}
+            icon={CheckCircle2}
+          />
           <ValueCard label="Acordos realizados" value={metrics.agreements === null ? '—' : number.format(metrics.agreements)} note={metrics.agreements === null ? 'Mapeamento não configurado' : 'Conforme regra configurada'} icon={Sparkles} />
           <ValueCard
             label="Veículos PT"
