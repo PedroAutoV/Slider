@@ -21,6 +21,7 @@ import type { AppSettings, CountItem, ReportMetrics } from '../types';
 
 const GOLD = '#d8b46a';
 const COLORS = ['#d8b46a', '#8ca8c8', '#667b98', '#51637d', '#3d4c62', '#2d3b50'];
+const BRAZIL_MAP_IMAGE = new URL('brazil-map.svg', document.baseURI).pathname;
 
 const number = new Intl.NumberFormat('pt-BR');
 const percent = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 1 });
@@ -137,31 +138,7 @@ function BrazilCartogram({ data }: { data: CountItem[] }) {
   const states = Object.keys(positions);
   return (
     <div className="cartogram" aria-label="Cartograma aproximado dos estados do Brasil">
-      <svg className="brazil-silhouette" viewBox="0 0 420 520" aria-hidden="true">
-        <path d="
-          M 172 18
-          C 205 18 230 32 250 50
-          L 286 58 C 314 70 338 92 350 118
-          L 374 142 C 392 166 384 196 402 218
-          C 390 248 372 268 354 282
-          L 342 324 C 334 360 316 390 298 420
-          C 286 454 264 474 238 492
-          C 218 482 196 464 180 442
-          C 160 426 146 404 128 382
-          C 112 356 96 336 88 308
-          C 64 286 54 252 62 224
-          C 48 194 54 164 72 138
-          C 92 112 112 92 132 70
-          C 146 48 158 28 172 18 Z
-        " />
-        <g className="brazil-map-lines">
-          <path d="M132 70 C170 112 194 136 224 156 C252 174 300 188 350 118" />
-          <path d="M62 224 C112 218 160 226 208 244 C264 264 314 278 354 282" />
-          <path d="M88 308 C140 306 184 320 224 338 C258 356 300 368 342 324" />
-          <path d="M128 382 C168 358 214 362 298 420" />
-          <path d="M224 156 C222 202 212 252 224 338 C228 386 238 448 238 492" />
-        </g>
-      </svg>
+      <img className="brazil-silhouette" src={BRAZIL_MAP_IMAGE} alt="" />
       {states.map((uf) => {
         const [row, column] = positions[uf];
         const count = values.get(uf) ?? 0;
