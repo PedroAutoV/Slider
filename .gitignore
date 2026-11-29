@@ -1,0 +1,6 @@
+node_modules
+dist
+.vite
+*.xlsx
+*.xls
+.DS_Store
