@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculateMetrics, parseExcelDate } from './metrics';
+import { autoMapHeaders, calculateMetrics, parseExcelDate } from './metrics';
 import type { AppSettings, WorkbookData } from '../types';
 
 const workbook: WorkbookData = {
@@ -43,6 +43,41 @@ describe('parseExcelDate', () => {
 });
 
 describe('calculateMetrics', () => {
+  it('identifica ORÇAMENTISTA e conta placas distintas entregues no ranking', () => {
+    const duplicateWorkbook: WorkbookData = {
+      fileName: 'entregues.xlsx',
+      headers: ['PLACA', 'ENTREGA', 'SITUAÇÃO', 'ORÇAMENTISTA'],
+      duplicateCount: 0,
+      rows: [
+        { PLACA: 'ABC1D23', ENTREGA: '15/11/2026', SITUAÇÃO: 'ENTREGUE', ORÇAMENTISTA: 'Maria' },
+        { PLACA: 'ABC1D23', ENTREGA: '16/11/2026', SITUAÇÃO: 'ENTREGUE', ORÇAMENTISTA: 'Maria' },
+        { PLACA: 'DEF4G56', ENTREGA: '17/11/2026', SITUAÇÃO: 'PENDENTE', ORÇAMENTISTA: 'João' },
+        { PLACA: 'GHI7J89', ENTREGA: '18/11/2026', SITUAÇÃO: 'ENTREGUE', ORÇAMENTISTA: 'João' },
+      ],
+    };
+    const result = calculateMetrics(duplicateWorkbook, {
+      ...settings,
+      month: 11,
+      year: 2026,
+      deliveryValues: 'ENTREGUE',
+      mapping: {
+        ...settings.mapping,
+        deliveryOwner: 'ORÇAMENTISTA',
+        deliveryFlag: 'SITUAÇÃO',
+        deliveryDate: 'ENTREGA',
+        plate: 'PLACA',
+      },
+    });
+
+    expect(autoMapHeaders(duplicateWorkbook.headers).deliveryOwner).toBe('ORÇAMENTISTA');
+    expect(result.deliveries).toBe(2);
+    expect(result.uniqueVehicles).toBe(2);
+    expect(result.deliveryRanking).toEqual([
+      { name: 'João', count: 1, share: 0.5 },
+      { name: 'Maria', count: 1, share: 0.5 },
+    ]);
+  });
+
   it('considera somente entregas válidas no mês selecionado e calcula configurações explícitas', () => {
     const result = calculateMetrics(workbook, settings);
     expect(result.deliveries).toBe(2);

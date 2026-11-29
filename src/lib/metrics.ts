@@ -44,6 +44,7 @@ export function autoMapHeaders(headers: string[]): MetricMapping {
     uf: exact(['UF']),
     vehicleType: exact(['TIPO DE VEÍCULO']),
     plate: exact(['PLACA']),
+    deliveryOwner: exact(['ORÇAMENTISTA', 'ORCAMENTISTA']),
     agreementFlag: exact(['ACORDO', 'REALIZOU ACORDO', 'STATUS DO ACORDO']),
     ptFlag: exact(['PT', 'PERDA TOTAL', 'VEÍCULO PT']),
     deliveryFlag: exact(['STATUS DA ENTREGA', 'SITUAÇÃO']),
@@ -130,7 +131,29 @@ function groupCount(values: string[]): CountItem[] {
   return [...counts].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'pt-BR'));
 }
 
-function ranking(rows: DataRow[], ownerColumn: string): RankingItem[] {
+function ranking(
+  rows: DataRow[],
+  ownerColumn: string,
+  plateColumn = '',
+  uniqueByPlate = false,
+): RankingItem[] {
+  if (uniqueByPlate) {
+    if (!plateColumn) return [];
+    const plateSets = new Map<string, Set<string>>();
+    rows.forEach((row) => {
+      const name = String(getValue(row, ownerColumn) ?? '').trim();
+      const plate = String(getValue(row, plateColumn) ?? '').trim().toLocaleUpperCase('pt-BR');
+      if (!name || !plate) return;
+      const plates = plateSets.get(name) ?? new Set<string>();
+      plates.add(plate);
+      plateSets.set(name, plates);
+    });
+    const counts = [...plateSets].map(([name, plates]) => ({ name, count: plates.size }));
+    const total = counts.reduce((sum, item) => sum + item.count, 0);
+    return counts
+      .map(({ name, count }) => ({ name, count, share: total ? count / total : 0 }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'pt-BR'));
+  }
   const counts = new Map<string, number>();
   rows.forEach((row) => {
     const name = String(getValue(row, ownerColumn) ?? '').trim();
@@ -172,6 +195,21 @@ export function calculateMetrics(
     if (date && date.getFullYear() === year && date.getMonth() + 1 === month) deliveries.push({ row, date });
     else if (!date) invalidDeliveryDates += 1;
   }
+  if (mapping.plate) {
+    const uniqueDeliveries: Array<{ row: DataRow; date: Date }> = [];
+    const seenPlates = new Set<string>();
+    deliveries.forEach((delivery) => {
+      const plate = String(getValue(delivery.row, mapping.plate) ?? '').trim().toLocaleUpperCase('pt-BR');
+      if (!plate) {
+        uniqueDeliveries.push(delivery);
+        return;
+      }
+      if (seenPlates.has(plate)) return;
+      seenPlates.add(plate);
+      uniqueDeliveries.push(delivery);
+    });
+    deliveries.splice(0, deliveries.length, ...uniqueDeliveries);
+  }
   const deliveredRows = deliveries.map(({ row }) => row);
   const agreementTokens = parseTokens(settings.agreementValues);
   const ptTokens = parseTokens(settings.ptValues);
@@ -208,7 +246,9 @@ export function calculateMetrics(
   const plates = mapping.plate
     ? deliveredRows.map((row) => String(getValue(row, mapping.plate) ?? '').trim().toLocaleUpperCase('pt-BR')).filter(Boolean)
     : [];
-  const deliveryRanking = mapping.deliveryOwner ? ranking(deliveredRows, mapping.deliveryOwner) : [];
+  const deliveryRanking = mapping.deliveryOwner
+    ? ranking(deliveredRows, mapping.deliveryOwner, mapping.plate, true)
+    : [];
   const agreementRanking = hasAgreementMapping && mapping.agreementOwner
     ? ranking(agreementRows, mapping.agreementOwner)
     : null;
