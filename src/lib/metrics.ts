@@ -17,6 +17,7 @@ const blankMapping: MetricMapping = {
   deliveryDate: '',
   uf: '',
   vehicleType: '',
+  office: '',
   plate: '',
 };
 
@@ -43,6 +44,7 @@ export function autoMapHeaders(headers: string[]): MetricMapping {
     deliveryDate: exact(['ENTREGA']),
     uf: exact(['UF']),
     vehicleType: exact(['TIPO DE VEÍCULO']),
+    office: exact(['OFICINA']),
     plate: exact(['PLACA']),
     deliveryOwner: exact(['ORÇAMENTISTA', 'ORCAMENTISTA']),
     agreementFlag: exact(['ACORDO', 'REALIZOU ACORDO', 'STATUS DO ACORDO']),
@@ -245,6 +247,11 @@ export function calculateMetrics(
   const deliveriesByType = groupCount(
     deliveredRows.map((row) => String(getValue(row, mapping.vehicleType) ?? '').trim() || 'Não informado'),
   );
+  const deliveriesByOffice = groupCount(
+    deliveredRows
+      .map((row) => String(getValue(row, mapping.office) ?? '').trim())
+      .filter(Boolean),
+  );
   const ptByUf = groupCount(
     ptRows
       .map((row) => String(getValue(row, mapping.uf) ?? '').trim().toLocaleUpperCase('pt-BR'))
@@ -272,6 +279,7 @@ export function calculateMetrics(
     statesCount: deliveriesByUf.length,
     deliveriesByDay,
     deliveriesByType,
+    deliveriesByOffice,
     deliveriesByUf,
     ptByUf,
     deliveryRanking,

@@ -16,6 +16,7 @@ export interface MetricMapping {
   deliveryDate: string;
   uf: string;
   vehicleType: string;
+  office: string;
   plate: string;
 }
 
@@ -50,6 +51,7 @@ export interface ReportMetrics {
   statesCount: number;
   deliveriesByDay: CountItem[];
   deliveriesByType: CountItem[];
+  deliveriesByOffice: CountItem[];
   deliveriesByUf: CountItem[];
   ptByUf: CountItem[];
   deliveryRanking: RankingItem[];

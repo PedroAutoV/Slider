@@ -313,7 +313,7 @@ export function SlideContent({
             ) : <><span>—</span><small>{hasPrevious ? 'Sem base comparável' : 'Importe o mês anterior para comparar'}</small></>}
           </div>
         </div>
-        <div className="charts-two">
+        <div className="charts-three">
           <div className="panel chart-panel">
             <h3>Evolução diária</h3>
             {dateUnavailable ? <div className="empty-state">Configure a coluna de data de entrega.</div> : (
@@ -344,6 +344,23 @@ export function SlideContent({
                 <div className="donut-center"><strong>{number.format(metrics.deliveries)}</strong><small>entregas</small></div>
               </>
             ) : <div className="empty-state">Sem entregas válidas no período.</div>}
+          </div>
+          <div className="panel chart-panel office-panel">
+            <h3>Top 5 oficinas</h3>
+            <p className="office-panel-subtitle">Mais entregas no mês</p>
+            {metrics.deliveriesByOffice.length ? (
+              <ol className="office-ranking">
+                {metrics.deliveriesByOffice.slice(0, 5).map((office, index) => (
+                  <li key={office.name}>
+                    <span className="office-rank">{String(index + 1).padStart(2, '0')}</span>
+                    <div className="office-rank-detail">
+                      <div className="office-rank-label"><strong title={office.name}>{office.name}</strong><b>{number.format(office.count)}</b></div>
+                      <div className="office-rank-track"><i style={{ width: `${(office.count / metrics.deliveriesByOffice[0].count) * 100}%` }} /></div>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            ) : <div className="empty-state">{settings.mapping.office ? 'Nenhuma oficina informada nas entregas válidas.' : 'Associe a coluna OFICINA nas configurações.'}</div>}
           </div>
         </div>
       </SlideFrame>

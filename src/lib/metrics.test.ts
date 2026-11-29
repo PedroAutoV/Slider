@@ -26,6 +26,7 @@ const settings: AppSettings = {
     deliveryDate: 'ENTREGA',
     uf: 'UF',
     vehicleType: 'TIPO DE VEÍCULO',
+    office: '',
     plate: 'PLACA',
   },
   deliveryValues: '',
@@ -88,6 +89,45 @@ describe('calculateMetrics', () => {
     expect(result.agreements).toBe(3);
     expect(result.ptCount).toBe(2);
     expect(result.ptShare).toBe(0.5);
+  });
+
+  it('classifica as cinco oficinas com mais entregas válidas no mês', () => {
+    const officeWorkbook: WorkbookData = {
+      fileName: 'oficinas.xlsx',
+      headers: ['PLACA', 'ENTREGA', 'SITUAÇÃO', 'OFICINA'],
+      duplicateCount: 0,
+      rows: [
+        { PLACA: 'AAA0001', ENTREGA: '03/10/2026', SITUAÇÃO: 'ENTREGUE', OFICINA: 'Oficina A' },
+        { PLACA: 'AAA0002', ENTREGA: '04/10/2026', SITUAÇÃO: 'ENTREGUE', OFICINA: 'Oficina A' },
+        { PLACA: 'AAA0003', ENTREGA: '05/10/2026', SITUAÇÃO: 'ENTREGUE', OFICINA: 'Oficina A' },
+        { PLACA: 'BBB0001', ENTREGA: '06/10/2026', SITUAÇÃO: 'ENTREGUE', OFICINA: 'Oficina B' },
+        { PLACA: 'BBB0002', ENTREGA: '07/10/2026', SITUAÇÃO: 'ENTREGUE', OFICINA: 'Oficina B' },
+        { PLACA: 'CCC0001', ENTREGA: '08/10/2026', SITUAÇÃO: 'ENTREGUE', OFICINA: 'Oficina C' },
+        { PLACA: 'DDD0001', ENTREGA: '09/10/2026', SITUAÇÃO: 'ENTREGUE', OFICINA: 'Oficina D' },
+        { PLACA: 'EEE0001', ENTREGA: '10/10/2026', SITUAÇÃO: 'ENTREGUE', OFICINA: 'Oficina E' },
+        { PLACA: 'FFF0001', ENTREGA: '11/10/2026', SITUAÇÃO: 'ENTREGUE', OFICINA: 'Oficina F' },
+        { PLACA: 'GGG0001', ENTREGA: '12/10/2026', SITUAÇÃO: 'ENTREGUE', OFICINA: 'Oficina G' },
+        { PLACA: 'HHH0001', ENTREGA: '13/10/2026', SITUAÇÃO: 'PENDENTE', OFICINA: 'Oficina A' },
+        { PLACA: 'III0001', ENTREGA: '03/11/2026', SITUAÇÃO: 'PENDENTE', OFICINA: 'Oficina A' },
+      ],
+    };
+    const mapping = autoMapHeaders(officeWorkbook.headers);
+    const result = calculateMetrics(officeWorkbook, {
+      ...settings,
+      deliveryValues: 'ENTREGUE',
+      mapping: { ...settings.mapping, ...mapping, deliveryFlag: 'SITUAÇÃO' },
+    });
+
+    expect(mapping.office).toBe('OFICINA');
+    expect(result.deliveriesByOffice).toEqual([
+      { name: 'Oficina A', count: 3 },
+      { name: 'Oficina B', count: 2 },
+      { name: 'Oficina C', count: 1 },
+      { name: 'Oficina D', count: 1 },
+      { name: 'Oficina E', count: 1 },
+      { name: 'Oficina F', count: 1 },
+      { name: 'Oficina G', count: 1 },
+    ]);
   });
 
   it('não infere acordos nem PT sem configuração completa e valores definidos', () => {

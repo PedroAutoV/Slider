@@ -290,6 +290,20 @@ button:disabled { cursor: not-allowed; opacity: .46; }
 .charts-two { height: 54%; display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; }
 .charts-two .chart-panel { position: relative; }
 .charts-two .chart-panel .recharts-responsive-container { height: calc(100% - 25px) !important; }
+.charts-three { height: 54%; display: grid; grid-template-columns: 1.15fr .9fr 1fr; gap: 12px; }
+.charts-three .chart-panel { position: relative; min-width: 0; padding: 13px 12px 10px; }
+.charts-three .chart-panel h3 { font-size: clamp(8px, .82vw, 11px); }
+.charts-three .chart-panel .recharts-responsive-container { height: calc(100% - 25px) !important; }
+.office-panel-subtitle { margin: 4px 0 10px; color: #78869b; font-size: 8px; }
+.office-ranking { display: flex; flex-direction: column; gap: clamp(8px, 1.2vh, 13px); margin: 13px 0 0; padding: 0; list-style: none; }
+.office-ranking li { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.office-rank { flex: 0 0 20px; color: var(--gold); font-family: Georgia, serif; font-size: 11px; }
+.office-rank-detail { flex: 1; min-width: 0; }
+.office-rank-label { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.office-rank-label strong { overflow: hidden; color: #c8d0dc; font-size: clamp(7px, .68vw, 9px); font-weight: 550; text-overflow: ellipsis; white-space: nowrap; }
+.office-rank-label b { flex: 0 0 auto; color: #e8ebf0; font-size: 9px; font-weight: 600; }
+.office-rank-track { height: 2px; margin-top: 5px; background: rgba(255,255,255,.08); }
+.office-rank-track i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), rgba(216,180,106,.55)); }
 .donut-center { position: absolute; top: 48%; left: 50%; display: flex; flex-direction: column; align-items: center; transform: translate(-50%,-50%); pointer-events: none; }
 .donut-center strong { color: #e9edf2; font-family: Georgia, serif; font-size: 20px; font-weight: 400; }
 .donut-center small { margin-top: 2px; color: #8492a7; font-size: 7px; }
@@ -423,7 +437,15 @@ button:disabled { cursor: not-allowed; opacity: .46; }
   .rank-name-line span { font-size: 6px; }
   .rank-share { width: 29px; font-size: 6px; }
   .charts-two { gap: 6px; }
+  .charts-three { grid-template-columns: 1.1fr .8fr 1fr; gap: 5px; }
   .chart-panel { padding: 8px; }
+  .charts-three .chart-panel { padding: 8px 6px; }
+  .office-panel-subtitle { font-size: 6px; }
+  .office-ranking { gap: 8px; margin-top: 10px; }
+  .office-ranking li { gap: 4px; }
+  .office-rank { flex-basis: 14px; font-size: 8px; }
+  .office-rank-label strong { font-size: 6px; }
+  .office-rank-label b { font-size: 7px; }
   .state-layout { gap: 8px; }
   .map-panel { padding: 9px; }
   .cartogram { gap: 2px; padding: 8px 1%; }

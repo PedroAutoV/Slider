@@ -42,6 +42,7 @@ const EMPTY_MAPPING: MetricMapping = {
   deliveryDate: '',
   uf: '',
   vehicleType: '',
+  office: '',
   plate: '',
 };
 
@@ -96,6 +97,7 @@ function loadSettings(): { settings: AppSettings; warning: string } {
           deliveryDate: readField('deliveryDate'),
           uf: readField('uf'),
           vehicleType: readField('vehicleType'),
+          office: readField('office'),
           plate: readField('plate'),
         },
         deliveryValues: typeof parsed.deliveryValues === 'string' ? parsed.deliveryValues : '',
@@ -145,6 +147,7 @@ function withSuggestions(current: AppSettings, loaded: Partial<ReportFiles>): Ap
       deliveryDate: keep(next.mapping.deliveryDate, suggested.deliveryDate),
       uf: keep(next.mapping.uf, suggested.uf),
       vehicleType: keep(next.mapping.vehicleType, suggested.vehicleType),
+      office: keep(next.mapping.office, suggested.office),
       plate: keep(next.mapping.plate, suggested.plate),
       deliveryFlag: suggested.deliveryFlag || keep(next.mapping.deliveryFlag, suggested.deliveryFlag),
       deliveryOwner: suggested.deliveryOwner || keep(next.mapping.deliveryOwner, suggested.deliveryOwner),
@@ -316,6 +319,7 @@ function MappingPanel({
           <FieldSelect label="Responsável pelas entregas" value={settings.mapping.deliveryOwner} headers={headers} onChange={(value) => updateMapping('deliveryOwner', value)} hint="Escolha a coluna correta. ATENDENTE e ORÇAMENTISTA não são presumidos." />
           <FieldSelect label="Unidade federativa (UF)" value={settings.mapping.uf} headers={headers} onChange={(value) => updateMapping('uf', value)} />
           <FieldSelect label="Tipo de veículo" value={settings.mapping.vehicleType} headers={headers} onChange={(value) => updateMapping('vehicleType', value)} />
+          <FieldSelect label="Oficina" value={settings.mapping.office} headers={headers} onChange={(value) => updateMapping('office', value)} hint="Usada no ranking das cinco oficinas com mais entregas." />
           <FieldSelect label="Placa" value={settings.mapping.plate} headers={headers} onChange={(value) => updateMapping('plate', value)} hint="Opcional. Permite calcular veículos únicos." />
         </section>
 
