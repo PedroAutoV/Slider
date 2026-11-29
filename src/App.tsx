@@ -146,10 +146,8 @@ function withSuggestions(current: AppSettings, loaded: Partial<ReportFiles>): Ap
       uf: keep(next.mapping.uf, suggested.uf),
       vehicleType: keep(next.mapping.vehicleType, suggested.vehicleType),
       plate: keep(next.mapping.plate, suggested.plate),
-      deliveryFlag: keep(next.mapping.deliveryFlag, suggested.deliveryFlag),
-      deliveryOwner: deliveries.headers.includes(next.mapping.deliveryOwner)
-        ? next.mapping.deliveryOwner
-        : suggested.deliveryOwner,
+      deliveryFlag: suggested.deliveryFlag || keep(next.mapping.deliveryFlag, suggested.deliveryFlag),
+      deliveryOwner: suggested.deliveryOwner || keep(next.mapping.deliveryOwner, suggested.deliveryOwner),
     };
     const values = suggestStatusValues(deliveries, 'delivery');
     if (values) next.deliveryValues = values;
