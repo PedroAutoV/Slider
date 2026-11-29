@@ -302,8 +302,11 @@ button:disabled { cursor: not-allowed; opacity: .46; }
 /* Slide 07 */
 .state-layout { display: grid; grid-template-columns: 1.1fr .9fr; gap: 25px; height: 67%; }
 .map-panel { padding: 15px 18px; }
-.cartogram { width: 100%; height: 77%; display: grid; grid-template-columns: repeat(11,1fr); grid-template-rows: repeat(13,1fr); gap: 4px; padding: 11px 6%; }
-.cartogram-state { display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid rgba(195,207,223,.13); background: rgba(92,112,137,.13); color: #64748a; }
+.cartogram { position: relative; width: 100%; height: 77%; display: grid; grid-template-columns: repeat(11,1fr); grid-template-rows: repeat(13,1fr); gap: 4px; padding: 11px 6%; }
+.brazil-silhouette { position: absolute; z-index: 0; width: 82%; height: 94%; left: 9%; top: 3%; opacity: .58; pointer-events: none; }
+.brazil-silhouette > path { fill: rgba(113,132,156,.07); stroke: rgba(216,180,106,.22); stroke-width: 2; }
+.brazil-map-lines path { fill: none; stroke: rgba(195,207,223,.09); stroke-width: 1.2; stroke-dasharray: 4 5; }
+.cartogram-state { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid rgba(195,207,223,.13); background: rgba(92,112,137,.13); color: #64748a; }
 .cartogram-state.has-value { border-color: rgba(216,180,106,.42); color: #f2dfb6; }
 .cartogram-state b { font-size: clamp(7px,.75vw,10px); font-weight: 700; }
 .cartogram-state small { margin-top: 2px; font-size: clamp(6px,.55vw,8px); }
