@@ -182,21 +182,24 @@ export function calculateMetrics(
   supplementary: { agreements?: WorkbookData | null; pt?: WorkbookData | null } = {},
 ): ReportMetrics {
   const { mapping } = settings;
-  const deliveries: Array<{ row: DataRow; date: Date }> = [];
+  const deliveries: Array<{ row: DataRow; date: Date | null }> = [];
   let invalidDeliveryDates = 0;
   const deliveryTokens = parseTokens(settings.deliveryValues);
+  const statusFiltersDeliveries = Boolean(mapping.deliveryFlag && deliveryTokens.length);
   for (const row of workbook.rows) {
-    if (
-      mapping.deliveryFlag &&
-      deliveryTokens.length &&
-      !matchesTokens(getValue(row, mapping.deliveryFlag), deliveryTokens)
-    ) continue;
+    if (statusFiltersDeliveries && !matchesTokens(getValue(row, mapping.deliveryFlag), deliveryTokens)) continue;
     const date = parseExcelDate(getValue(row, mapping.deliveryDate));
-    if (date && date.getFullYear() === year && date.getMonth() + 1 === month) deliveries.push({ row, date });
-    else if (!date) invalidDeliveryDates += 1;
+    if (statusFiltersDeliveries) {
+      deliveries.push({ row, date });
+      if (!date) invalidDeliveryDates += 1;
+    } else if (date && date.getFullYear() === year && date.getMonth() + 1 === month) {
+      deliveries.push({ row, date });
+    } else if (!date) {
+      invalidDeliveryDates += 1;
+    }
   }
   if (mapping.plate) {
-    const uniqueDeliveries: Array<{ row: DataRow; date: Date }> = [];
+    const uniqueDeliveries: Array<{ row: DataRow; date: Date | null }> = [];
     const seenPlates = new Set<string>();
     deliveries.forEach((delivery) => {
       const plate = String(getValue(delivery.row, mapping.plate) ?? '').trim().toLocaleUpperCase('pt-BR');
@@ -225,7 +228,11 @@ export function calculateMetrics(
     : [];
   const monthDays = new Date(year, month, 0).getDate();
   const countsByDay = new Map<number, number>();
-  deliveries.forEach(({ date }) => countsByDay.set(date.getDate(), (countsByDay.get(date.getDate()) ?? 0) + 1));
+  deliveries.forEach(({ date }) => {
+    if (date && date.getFullYear() === year && date.getMonth() + 1 === month) {
+      countsByDay.set(date.getDate(), (countsByDay.get(date.getDate()) ?? 0) + 1);
+    }
+  });
   const deliveriesByDay = Array.from({ length: monthDays }, (_, index) => ({
     name: String(index + 1).padStart(2, '0'),
     count: countsByDay.get(index + 1) ?? 0,

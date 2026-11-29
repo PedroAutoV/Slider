@@ -53,6 +53,7 @@ describe('calculateMetrics', () => {
         { PLACA: 'ABC1D23', ENTREGA: '16/11/2026', SITUAÇÃO: 'ENTREGUE', ORÇAMENTISTA: 'Maria' },
         { PLACA: 'DEF4G56', ENTREGA: '17/11/2026', SITUAÇÃO: 'PENDENTE', ORÇAMENTISTA: 'João' },
         { PLACA: 'GHI7J89', ENTREGA: '18/11/2026', SITUAÇÃO: 'ENTREGUE', ORÇAMENTISTA: 'João' },
+        { PLACA: 'JKL0M12', ENTREGA: null, SITUAÇÃO: 'ENTREGUE', ORÇAMENTISTA: 'João' },
       ],
     };
     const result = calculateMetrics(duplicateWorkbook, {
@@ -70,11 +71,11 @@ describe('calculateMetrics', () => {
     });
 
     expect(autoMapHeaders(duplicateWorkbook.headers).deliveryOwner).toBe('ORÇAMENTISTA');
-    expect(result.deliveries).toBe(2);
-    expect(result.uniqueVehicles).toBe(2);
+    expect(result.deliveries).toBe(3);
+    expect(result.uniqueVehicles).toBe(3);
     expect(result.deliveryRanking).toEqual([
-      { name: 'João', count: 1, share: 0.5 },
-      { name: 'Maria', count: 1, share: 0.5 },
+      { name: 'João', count: 2, share: 2 / 3 },
+      { name: 'Maria', count: 1, share: 1 / 3 },
     ]);
   });
 
