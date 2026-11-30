@@ -18,10 +18,10 @@ import {
 import { Award, CarFront, CheckCircle2, MapPin, ShieldAlert, Sparkles, TrendingUp } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { AppSettings, CountItem, ReportMetrics } from '../types';
+import brazilStates from '../data/brazilStates.json';
 
 const GOLD = '#d8b46a';
 const COLORS = ['#d8b46a', '#8ca8c8', '#667b98', '#51637d', '#3d4c62', '#2d3b50'];
-const BRAZIL_MAP_IMAGE = new URL('brazil-map.svg', document.baseURI).pathname;
 
 const number = new Intl.NumberFormat('pt-BR');
 const percent = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 1 });
@@ -127,38 +127,28 @@ function ChartTooltip({ active, payload, label }: { active?: boolean; payload?: 
 }
 
 function BrazilCartogram({ data }: { data: CountItem[] }) {
-  const positions: Record<string, [number, number]> = {
-    RR: [0, 1], AP: [0, 4], AC: [2, 0], AM: [2, 2], PA: [2, 4], RO: [4, 1], TO: [4, 4],
-    MA: [2, 6], PI: [3, 7], CE: [2, 8], RN: [2, 10], PB: [3, 10], PE: [4, 9], AL: [5, 10],
-    SE: [6, 9], BA: [6, 7], MT: [6, 3], GO: [6, 5], DF: [5, 6], MS: [8, 3], MG: [8, 6],
-    ES: [8, 8], RJ: [9, 7], SP: [9, 5], PR: [10, 4], SC: [11, 5], RS: [12, 4],
-  };
   const values = new Map(data.map(({ name, count }) => [name, count]));
   const max = Math.max(1, ...data.map(({ count }) => count));
-  const states = Object.keys(positions);
   return (
-    <div className="cartogram" aria-label="Cartograma aproximado dos estados do Brasil">
-      <img className="brazil-silhouette" src={BRAZIL_MAP_IMAGE} alt="" />
-      {states.map((uf) => {
-        const [row, column] = positions[uf];
+    <svg className="cartogram brazil-map-svg" viewBox="0 0 480 560" role="img" aria-label="Mapa do Brasil com os estados coloridos conforme as entregas">
+      {brazilStates.map(({ uf, path }) => {
         const count = values.get(uf) ?? 0;
+        const opacity = count ? 0.22 + (count / max) * 0.7 : 0.16;
         return (
-          <div
-            className={`cartogram-state ${count ? 'has-value' : ''}`}
+          <path
+            className={`brazil-state ${count ? 'brazil-state-active' : ''}`}
             key={uf}
-            style={{
-              gridRow: row + 1,
-              gridColumn: column + 1,
-              backgroundColor: count ? `rgba(216, 180, 106, ${0.14 + (count / max) * 0.72})` : undefined,
-            }}
-            title={`${uf}: ${number.format(count)} entregas`}
+            d={path}
+            fill={count ? `rgba(216,180,106,${opacity})` : 'rgba(95,117,146,.22)'}
+            stroke={count ? 'rgba(239,211,151,.72)' : 'rgba(151,171,197,.32)'}
+            strokeWidth="1.25"
+            vectorEffect="non-scaling-stroke"
           >
-            <b>{uf}</b>
-            <small>{count ? number.format(count) : '—'}</small>
-          </div>
+            <title>{`${uf}: ${number.format(count)} ${count === 1 ? 'entrega' : 'entregas'}`}</title>
+          </path>
         );
       })}
-    </div>
+    </svg>
   );
 }
 
@@ -412,9 +402,13 @@ export function SlideContent({
         ) : null}
         <div className="state-layout">
           <div className="panel map-panel">
-            <div className="panel-label">CARTOGRAMA DO BRASIL <span>VOLUME POR UF</span></div>
+            <div className="panel-label">MAPA DO BRASIL · MALHAS IBGE <span>VOLUME POR UF</span></div>
             <BrazilCartogram data={metrics.deliveriesByUf} />
-            <div className="map-legend"><i /> Maior volume <span>Cartograma aproximado · sem serviço externo</span></div>
+            <div className="map-legend">
+              <span className="map-legend-item"><i className="map-legend-low" /> Menor volume</span>
+              <span className="map-legend-item"><i className="map-legend-high" /> Maior volume</span>
+              <span>Fonte: IBGE · mapa estático</span>
+            </div>
           </div>
           <div className="state-ranking">
             <div className="panel-label">RANKING DE ESTADOS <span>PARTICIPAÇÃO</span></div>

@@ -321,15 +321,17 @@ button:disabled { cursor: not-allowed; opacity: .46; }
 /* Slide 07 */
 .state-layout { display: grid; grid-template-columns: 1.1fr .9fr; gap: 25px; height: 67%; }
 .map-panel { padding: 15px 18px; }
-.cartogram { position: relative; width: 100%; height: 77%; display: grid; grid-template-columns: repeat(11,1fr); grid-template-rows: repeat(13,1fr); gap: 4px; padding: 11px 6%; }
-.brazil-silhouette { position: absolute; z-index: 0; width: 82%; height: 94%; left: 9%; top: 3%; object-fit: contain; opacity: .62; pointer-events: none; filter: saturate(.8) drop-shadow(0 14px 22px rgba(2,8,18,.28)); }
-.cartogram-state { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid rgba(195,207,223,.13); background: rgba(92,112,137,.13); color: #64748a; }
-.cartogram-state.has-value { border-color: rgba(216,180,106,.42); color: #f2dfb6; }
-.cartogram-state b { font-size: clamp(7px,.75vw,10px); font-weight: 700; }
-.cartogram-state small { margin-top: 2px; font-size: clamp(6px,.55vw,8px); }
-.map-legend { display: flex; align-items: center; gap: 7px; color: #b29c6d; font-size: 8px; }
-.map-legend i { width: 15px; height: 7px; background: var(--gold); }
-.map-legend span { margin-left: auto; color: #748298; font-size: 7px; }
+.cartogram { width: 100%; height: 77%; display: block; padding: 3px 12% 6px; overflow: visible; }
+.brazil-map-svg { filter: drop-shadow(0 14px 22px rgba(2,8,18,.3)); }
+.brazil-state { transition: fill .25s ease, stroke .25s ease, filter .25s ease; }
+.brazil-state-active { cursor: help; }
+.brazil-state-active:hover { filter: brightness(1.3); stroke: #f5dfb1; }
+.map-legend { display: flex; align-items: center; gap: 13px; color: #b29c6d; font-size: 8px; }
+.map-legend-item { display: inline-flex; align-items: center; gap: 5px; }
+.map-legend i { width: 15px; height: 7px; }
+.map-legend-low { background: rgba(95,117,146,.45); }
+.map-legend-high { background: var(--gold); }
+.map-legend > span:last-child { margin-left: auto; color: #748298; font-size: 7px; }
 .state-ranking { min-width: 0; }
 .state-ranking > .panel-label { margin: 4px 0 10px; }
 .state-rank-row { display: grid; grid-template-columns: 24px 28px minmax(30px,1fr) 32px 38px; align-items: center; gap: 8px; min-height: 32px; border-bottom: 1px solid rgba(195,207,223,.075); }
@@ -448,7 +450,7 @@ button:disabled { cursor: not-allowed; opacity: .46; }
   .office-rank-label b { font-size: 7px; }
   .state-layout { gap: 8px; }
   .map-panel { padding: 9px; }
-  .cartogram { gap: 2px; padding: 8px 1%; }
+  .cartogram { padding: 2px 6% 6px; }
   .state-rank-row { grid-template-columns: 16px 20px minmax(10px,1fr) 22px 26px; gap: 3px; min-height: 24px; }
   .state-rank-row > b, .state-rank-row > strong, .state-rank-row > small { font-size: 6px; }
 }

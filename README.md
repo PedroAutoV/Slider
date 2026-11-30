@@ -31,6 +31,8 @@ As configurações de período e de mapeamento são salvas em `localStorage`. O 
 
 Datas de entrega inválidas ou ausentes não entram no total do período. Linhas exatamente duplicadas são removidas na leitura. Contagens de PT e acordos sem critério configurado aparecem como não identificadas; o percentual de PT fica indisponível quando não há uma base total comparável.
 
+O mapa regional usa os limites geográficos oficiais dos 27 estados, empacotados localmente a partir das malhas do IBGE. As UFs são coloridas pelo volume importado e exibem a contagem ao passar o cursor; nenhuma API de mapa é chamada durante o uso.
+
 ## Publicação no GitHub Pages
 
 O workflow `.github/workflows/deploy.yml` compila e publica a branch `main` em GitHub Pages. Em **Settings → Pages**, selecione **GitHub Actions** como origem. O caminho base é definido pelo nome do repositório durante o build.
