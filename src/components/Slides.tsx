@@ -289,6 +289,7 @@ export function SlideContent({
 
   if (index === 4) {
     const hasPrevious = previousMetrics !== null;
+    const datedDeliveries = metrics.deliveriesByDay.reduce((total, item) => total + item.count, 0);
     const change = hasPrevious && previousMetrics.deliveries > 0
       ? (metrics.deliveries - previousMetrics.deliveries) / previousMetrics.deliveries
       : null;
@@ -306,6 +307,9 @@ export function SlideContent({
         <div className="charts-three">
           <div className="panel chart-panel">
             <h3>Evolução diária</h3>
+            <p className="daily-chart-subtitle">
+              {number.format(datedDeliveries)} com data válida · {number.format(metrics.invalidDeliveryDates)} sem data
+            </p>
             {dateUnavailable ? <div className="empty-state">Configure a coluna de data de entrega.</div> : (
               <ResponsiveContainer width="100%" height="86%">
                 <LineChart data={metrics.deliveriesByDay} margin={{ left: -20, right: 12, top: 18, bottom: 2 }}>

@@ -144,7 +144,7 @@ function withSuggestions(current: AppSettings, loaded: Partial<ReportFiles>): Ap
       (existing && deliveries.headers.includes(existing) ? existing : candidate);
     next.mapping = {
       ...next.mapping,
-      deliveryDate: keep(next.mapping.deliveryDate, suggested.deliveryDate),
+      deliveryDate: suggested.deliveryDate || keep(next.mapping.deliveryDate, suggested.deliveryDate),
       uf: keep(next.mapping.uf, suggested.uf),
       vehicleType: keep(next.mapping.vehicleType, suggested.vehicleType),
       office: keep(next.mapping.office, suggested.office),

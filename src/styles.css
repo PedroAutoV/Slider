@@ -290,6 +290,7 @@ button:disabled { cursor: not-allowed; opacity: .46; }
 .charts-two { height: 54%; display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; }
 .charts-two .chart-panel { position: relative; }
 .charts-two .chart-panel .recharts-responsive-container { height: calc(100% - 25px) !important; }
+.daily-chart-subtitle { margin: 4px 0 0; color: #78869b; font-size: 8px; }
 .charts-three { height: 54%; display: grid; grid-template-columns: 1.15fr .9fr 1fr; gap: 12px; }
 .charts-three .chart-panel { position: relative; min-width: 0; padding: 13px 12px 10px; }
 .charts-three .chart-panel h3 { font-size: clamp(8px, .82vw, 11px); }
